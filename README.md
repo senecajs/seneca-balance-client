@@ -199,7 +199,7 @@ participation. If you feel you can help in any way, be it with
 documentation, examples, extra testing, or new features, please get in
 touch.
 
-Run the tests on Node.js 24 or later:
+Run the tests on Node.js 24 or later (`.nvmrc` selects 24):
 
 ```sh
 npm install
@@ -215,7 +215,9 @@ npm test
 npm install
 ```
 
-Every test closes its instances, so `npm test` exits by itself.
+Every test closes its instances, so `npm test` exits by itself. The
+test services listen on fixed ports from 24440 to 24711, below the
+ephemeral port ranges of Linux, macOS and Windows.
 `npm run coverage` reports test coverage.
 
 The CI workflow update is provided as a patch in [.patches](.patches/),
