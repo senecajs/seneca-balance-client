@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, it: node_it } = require('node:test')
-const Assert = require('node:assert')
+const Assert = require('node:assert/strict')
 
 const Seneca = require('seneca')
 
@@ -10,6 +10,14 @@ const tmx = parseInt(process.env.TIMEOUT_MULTIPLIER || 1, 10)
 const it = make_it()
 
 const BalanceClient = require('..')
+
+// The services listen on fixed ports from 24440 to 24711. These are below
+// 32768, outside the ephemeral port ranges (Linux 32768 to 60999, macOS and
+// Windows 49152 to 65535), so an outgoing connection of this or another
+// process cannot hold one of them when a service starts to listen. The
+// ports used before (44440 to 47101) were inside the Linux range, and
+// listening on 47100 sometimes failed with EADDRINUSE. No other Seneca
+// repository uses these ports in its tests.
 
 describe('#balance-client', function() {
   it('nextgen-ordering', function(fin) {
@@ -30,25 +38,25 @@ describe('#balance-client', function() {
       .add('c:1,d:1', function c1d1(msg, reply) {
         reply({ x: 'cd' })
       })
-      .listen(44470)
+      .listen(24470)
 
     c0 = Seneca({ tag: 'c0' })
       .test(fin)
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1' })
-      .client({ port: 44470, pin: 'a:1' })
+      .client({ port: 24470, pin: 'a:1' })
       .client({ type: 'balance', pin: 'a:1,b:1' })
-      .client({ port: 44470, pin: 'a:1,b:1' })
+      .client({ port: 24470, pin: 'a:1,b:1' })
       .client({ type: 'balance', pin: 'c:1,d:1' })
-      .client({ port: 44470, pin: 'c:1,d:1' })
+      .client({ port: 24470, pin: 'c:1,d:1' })
       .client({ type: 'balance', pin: 'c:1' })
-      .client({ port: 44470, pin: 'c:1' })
+      .client({ port: 24470, pin: 'c:1' })
 
     s1 = Seneca({ tag: 's1' })
       .test(fin)
       .use('@seneca/transport')
-      .listen(47000)
+      .listen(24700)
       .add('a:1', function a1(msg, reply) {
         reply({ a: 1 })
       })
@@ -56,7 +64,7 @@ describe('#balance-client', function() {
     s2 = Seneca({ tag: 's2' })
       .test(fin)
       .use('@seneca/transport')
-      .listen(47001)
+      .listen(24701)
       .add('a:1,b:1', function a1b1(msg, reply) {
         reply({ a: 1, b: 1 })
       })
@@ -66,9 +74,9 @@ describe('#balance-client', function() {
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1' })
-      .client({ port: 47000, pin: 'a:1' })
+      .client({ port: 24700, pin: 'a:1' })
       .client({ type: 'balance', pin: 'a:1,b:1' })
-      .client({ port: 47001, pin: 'a:1,b:1' })
+      .client({ port: 24701, pin: 'a:1,b:1' })
 
     s0.ready(
       c0.ready.bind(c0, function() {
@@ -135,14 +143,14 @@ describe('#balance-client', function() {
       .add('a:2', function(msg, reply) {
         reply([msg.x, msg.y])
       })
-      .listen(44460)
+      .listen(24460)
 
     c0 = Seneca({ tag: 'c0' })
       .test(fin)
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:*', model: 'consume' })
-      .client({ port: 44460, pin: 'a:*' })
+      .client({ port: 24460, pin: 'a:*' })
 
     s0.ready(
       c0.ready.bind(c0, function() {
@@ -175,7 +183,7 @@ describe('#balance-client', function() {
         tmp.s0++
         reply()
       })
-      .listen(44570)
+      .listen(24570)
 
     s1 = Seneca({ id$: 's1' })
       .test(fin)
@@ -184,17 +192,17 @@ describe('#balance-client', function() {
         tmp.s1++
         reply()
       })
-      .listen(44571)
+      .listen(24571)
 
     c0 = Seneca({ id$: 'c0' })
       .test(fin)
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1', model: 'consume' })
-      .client({ port: 44570, pin: 'a:1' })
+      .client({ port: 24570, pin: 'a:1' })
       .client({ type: 'balance', pin: 'a:2', model: 'observe' })
-      .client({ port: 44570, pin: 'a:2' })
-      .client({ port: 44571, pin: 'a:2' })
+      .client({ port: 24570, pin: 'a:2' })
+      .client({ port: 24571, pin: 'a:2' })
 
     s0.ready(
       s1.ready.bind(
@@ -221,7 +229,7 @@ describe('#balance-client', function() {
     var s0 = Seneca({ tag: 's0' })
       .test(fin)
       .use('@seneca/transport')
-      .listen(44440)
+      .listen(24440)
       .add('a:1', function(msg, reply) {
         reply({ x: 0 })
       })
@@ -229,7 +237,7 @@ describe('#balance-client', function() {
     var s1 = Seneca({ tag: 's1' })
       .test(fin)
       .use('@seneca/transport')
-      .listen(44441)
+      .listen(24441)
       .add('a:1', function(msg, reply) {
         reply({ x: 1 })
       })
@@ -239,8 +247,8 @@ describe('#balance-client', function() {
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1' })
-      .client({ port: 44440, pin: 'a:1' })
-      .client({ port: 44441, pin: 'a:1' })
+      .client({ port: 24440, pin: 'a:1' })
+      .client({ port: 24441, pin: 'a:1' })
 
     s0.ready(
       s1.ready.bind(s1, function() {
@@ -275,8 +283,8 @@ describe('#balance-client', function() {
         })
     }
 
-    var s0 = make_server('s0', '47100', fin)
-    var s1 = make_server('s1', '47101', fin)
+    var s0 = make_server('s0', '24710', fin)
+    var s1 = make_server('s1', '24711', fin)
 
     s0.ready(
       s1.ready.bind(s1, function() {
@@ -287,8 +295,8 @@ describe('#balance-client', function() {
             debug: { client_updates: true }
           })
           .client({ type: 'balance' })
-          .client({ port: 47100 })
-          .client({ port: 47101 })
+          .client({ port: 24710 })
+          .client({ port: 24711 })
           .ready(function() {
             this.gate()
               .act(
@@ -298,16 +306,16 @@ describe('#balance-client', function() {
                 }
               )
               .act('a:1', function(e, o) {
-                Assert.strictEqual(o.p, '47100')
+                Assert.strictEqual(o.p, '24710')
               })
               .act('a:1', function(e, o) {
-                Assert.strictEqual(o.p, '47101')
+                Assert.strictEqual(o.p, '24711')
               })
               .act('a:1', function(e, o) {
-                Assert.strictEqual(o.p, '47100')
+                Assert.strictEqual(o.p, '24710')
               })
               .act('a:1', function(e, o) {
-                Assert.strictEqual(o.p, '47101')
+                Assert.strictEqual(o.p, '24711')
 
                 // Close the client before the services.
                 close(fin, 55, c0, s0, s1)
@@ -321,7 +329,7 @@ describe('#balance-client', function() {
     var s0 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44480)
+      .listen(24480)
       .add('a:1', function(msg, reply) {
         reply({ x: 0 })
       })
@@ -329,7 +337,7 @@ describe('#balance-client', function() {
     var s1 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44481)
+      .listen(24481)
       .add('a:1', function(msg, reply) {
         reply({ x: 1 })
       })
@@ -344,14 +352,14 @@ describe('#balance-client', function() {
       s1.ready(function() {
         c0.act(
           'role:transport,type:balance,add:client',
-          { config: { port: 44480, pin: 'a:1' } },
+          { config: { port: 24480, pin: 'a:1' } },
           function() {
             c0.act('a:1', function(e, o) {
               Assert.strictEqual(o.x, 0)
 
               c0.act(
                 'role:transport,type:balance,add:client',
-                { config: { port: 44481, pin: 'a:1' } },
+                { config: { port: 24481, pin: 'a:1' } },
                 function() {
                   c0.act('a:1', function(e, o) {
                     Assert.strictEqual(o.x, 0)
@@ -361,7 +369,7 @@ describe('#balance-client', function() {
 
                       c0.act(
                         'role:transport,type:balance,remove:client',
-                        { config: { port: 44481, pin: 'a:1' } },
+                        { config: { port: 24481, pin: 'a:1' } },
                         function() {
                           c0.act('a:1', function(e, o) {
                             Assert.strictEqual(o.x, 0)
@@ -389,7 +397,7 @@ describe('#balance-client', function() {
     var s0 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44490)
+      .listen(24490)
       .add('a:1', function(msg, reply) {
         reply({ x: 0 })
       })
@@ -397,7 +405,7 @@ describe('#balance-client', function() {
         var s1 = Seneca()
           .test(fin)
           .use('@seneca/transport')
-          .listen(44491)
+          .listen(24491)
           .add('a:1', function(msg, reply) {
             reply({ x: 1 })
           })
@@ -409,14 +417,14 @@ describe('#balance-client', function() {
               .client({ type: 'balance', pin: 'a:1' })
               .act(
                 'role:transport,type:balance,add:client',
-                { config: { port: 44490, pin: 'a:1' } },
+                { config: { port: 24490, pin: 'a:1' } },
                 function() {
                   c0.act('a:1', function(e, o) {
                     Assert.strictEqual(o.x, 0)
 
                     c0.act(
                       'role:transport,type:balance,add:client',
-                      { config: { port: 44491, pin: 'a:1' } },
+                      { config: { port: 24491, pin: 'a:1' } },
                       function() {
                         c0.act('a:1', function(e, o) {
                           Assert.strictEqual(o.x, 0)
@@ -426,7 +434,7 @@ describe('#balance-client', function() {
 
                             c0.act(
                               'role:transport,type:balance,remove:client',
-                              { config: { port: 44490, pin: 'a:5' } },
+                              { config: { port: 24490, pin: 'a:5' } },
                               function() {
                                 c0.act('a:1', function(e, o) {
                                   Assert.strictEqual(o.x, 0)
@@ -454,7 +462,7 @@ describe('#balance-client', function() {
     var s0 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44500)
+      .listen(24500)
       .add('a:1', function(msg, reply) {
         reply({ x: 0 })
       })
@@ -462,7 +470,7 @@ describe('#balance-client', function() {
         var s1 = Seneca()
           .test(fin)
           .use('@seneca/transport')
-          .listen(44501)
+          .listen(24501)
           .add('a:1', function(msg, reply) {
             reply({ x: 1 })
           })
@@ -474,14 +482,14 @@ describe('#balance-client', function() {
               .client({ type: 'balance', pin: 'a:1' })
               .act(
                 'role:transport,type:balance,add:client',
-                { config: { port: 44500, pin: 'a:1', id: 'foo' } },
+                { config: { port: 24500, pin: 'a:1', id: 'foo' } },
                 function() {
                   c0.act('a:1', function(e, o) {
                     Assert.strictEqual(o.x, 0)
 
                     c0.act(
                       'role:transport,type:balance,add:client',
-                      { config: { port: 44501, pin: 'a:1', id: 'bar' } },
+                      { config: { port: 24501, pin: 'a:1', id: 'bar' } },
                       function() {
                         c0.act('a:1', function(e, o) {
                           Assert.strictEqual(o.x, 0)
@@ -553,7 +561,7 @@ describe('#balance-client', function() {
     var s0 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44510)
+      .listen(24510)
       .add('a:1', function(msg, reply) {
         reply({ x: 0 })
       })
@@ -561,7 +569,7 @@ describe('#balance-client', function() {
         var s1 = Seneca()
           .test(fin)
           .use('@seneca/transport')
-          .listen(44511)
+          .listen(24511)
           .add('a:1', function(msg, reply) {
             reply({ x: 1 })
           })
@@ -571,8 +579,8 @@ describe('#balance-client', function() {
               .use('@seneca/transport')
               .use(BalanceClient, { model: 'consume' })
               .client({ type: 'balance', pin: 'a:1' })
-              .client({ port: 44510, pin: 'a:1' })
-              .client({ port: 44511, pin: 'a:1' })
+              .client({ port: 24510, pin: 'a:1' })
+              .client({ port: 24511, pin: 'a:1' })
               .act('a:1', function(e, o) {
                 Assert.strictEqual(o.x, 0)
 
@@ -599,7 +607,7 @@ describe('#balance-client', function() {
     s0 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44520)
+      .listen(24520)
       .add('a:1', function(m, d) {
         t.x = 1
         d()
@@ -609,7 +617,7 @@ describe('#balance-client', function() {
     s1 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44521)
+      .listen(24521)
       .add('a:1', function(m, d) {
         t.y = 1
         d()
@@ -621,8 +629,8 @@ describe('#balance-client', function() {
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1', model: 'observe' })
-      .client({ port: 44520, pin: 'a:1' })
-      .client({ port: 44521, pin: 'a:1' })
+      .client({ port: 24520, pin: 'a:1' })
+      .client({ port: 24521, pin: 'a:1' })
 
     s0.ready(function() {
       s1.ready(function() {
@@ -643,8 +651,8 @@ describe('#balance-client', function() {
     var s0 = Seneca()
       .test(fin)
       .use('@seneca/transport')
-      .listen(44530)
-      .listen(44540)
+      .listen(24530)
+      .listen(24540)
       .add('a:1', function(msg, reply) {
         reply({ x: 0 })
       })
@@ -655,8 +663,8 @@ describe('#balance-client', function() {
         var s1 = Seneca()
           .test(fin)
           .use('@seneca/transport')
-          .listen(44531)
-          .listen(44541)
+          .listen(24531)
+          .listen(24541)
           .add('a:1', function(msg, reply) {
             reply({ x: 1 })
           })
@@ -669,11 +677,11 @@ describe('#balance-client', function() {
               .use('@seneca/transport')
               .use(BalanceClient)
               .client({ type: 'balance', pin: 'a:1' })
-              .client({ port: 44530, pin: 'a:1' })
-              .client({ port: 44531, pin: 'a:1' })
+              .client({ port: 24530, pin: 'a:1' })
+              .client({ port: 24531, pin: 'a:1' })
               .client({ type: 'balance', pin: 'b:1' })
-              .client({ port: 44540, pin: 'b:1' })
-              .client({ port: 44541, pin: 'b:1' })
+              .client({ port: 24540, pin: 'b:1' })
+              .client({ port: 24541, pin: 'b:1' })
               .act('a:1', function(e, o) {
                 Assert.strictEqual(0, o.x)
 
@@ -710,7 +718,7 @@ describe('#balance-client', function() {
     s0 = Seneca({ tag: 's0', log: 'silent' })
       .error(fin)
       .use('@seneca/transport')
-      .listen(44550)
+      .listen(24550)
       .add('a:1', function(m, d) {
         t.x = 1
         d()
@@ -719,7 +727,7 @@ describe('#balance-client', function() {
     s1 = Seneca({ tag: 's1', log: 'silent' })
       .error(fin)
       .use('@seneca/transport')
-      .listen(44551)
+      .listen(24551)
       .add('a:1', function(m, d) {
         t.y = 1
         d()
@@ -730,8 +738,8 @@ describe('#balance-client', function() {
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1', model: 'observe' })
-      .client({ port: 44550, pin: 'a:1' })
-      .client({ port: 44551, pin: 'a:1' })
+      .client({ port: 24550, pin: 'a:1' })
+      .client({ port: 24551, pin: 'a:1' })
 
     s0.ready(
       s1.ready.bind(
@@ -757,7 +765,7 @@ describe('#balance-client', function() {
     s0 = Seneca({ tag: 's0', log: 'silent' })
       .error(fin)
       .use('@seneca/transport')
-      .listen(44560)
+      .listen(24560)
       .add('a:1', function(m, d) {
         t.x++
         d(null, { x: t.x })
@@ -766,7 +774,7 @@ describe('#balance-client', function() {
     s1 = Seneca({ tag: 's1', log: 'silent' })
       .error(fin)
       .use('@seneca/transport')
-      .listen(44561)
+      .listen(24561)
       .add('a:1', function(m, d) {
         t.y++
         d(null, { y: t.y })
@@ -777,24 +785,24 @@ describe('#balance-client', function() {
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1' })
-      .client({ port: 44560, pin: 'a:1' })
-      .client({ port: 44561, pin: 'a:1' })
+      .client({ port: 24560, pin: 'a:1' })
+      .client({ port: 24561, pin: 'a:1' })
 
     c1 = Seneca({ tag: 'c1', log: 'silent' })
       .error(fin)
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1' })
-      .client({ port: 44560, pin: 'a:1' })
-      .client({ port: 44561, pin: 'a:1' })
+      .client({ port: 24560, pin: 'a:1' })
+      .client({ port: 24561, pin: 'a:1' })
 
     c2 = Seneca({ tag: 'c2', log: 'silent' })
       .error(fin)
       .use('@seneca/transport')
       .use(BalanceClient)
       .client({ type: 'balance', pin: 'a:1' })
-      .client({ port: 44560, pin: 'a:1' })
-      .client({ port: 44561, pin: 'a:1' })
+      .client({ port: 24560, pin: 'a:1' })
+      .client({ port: 24561, pin: 'a:1' })
 
     s0.ready(
       s1.ready.bind(

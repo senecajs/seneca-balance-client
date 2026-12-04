@@ -47,6 +47,13 @@ part of this release.
   `docs/examples/`; the workarounds for the Seneca 4 release candidates
   are gone. The package now includes the documentation, the examples and
   this change log.
+* The test services listen on ports 24440 to 24711 (were 44440 to
+  47101), below the ephemeral port ranges of Linux (32768 to 60999),
+  macOS and Windows. On Linux an outgoing connection could hold one of
+  the old ports, and the `readme` test sometimes failed with
+  `EADDRINUSE` on 47100. The tests and their assertions are the same,
+  and the test file loads `node:assert/strict`. The repository has an
+  `.nvmrc` that selects Node.js 24.
 
 ## 0.6.0 26-08-2016
 
