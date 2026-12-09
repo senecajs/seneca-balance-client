@@ -142,7 +142,7 @@ explains the design.
 
 * Questions and bugs: [GitHub issues](https://github.com/senecajs/seneca-balance-client/issues).
 * Seneca documentation: [senecajs.org](http://senecajs.org) and the
-  [Seneca 4 docs](https://github.com/senecajs/seneca/tree/master/docs).
+  [Seneca 4 docs](https://github.com/senecajs/seneca/tree/main/docs).
 * This module is sponsored and supported by [Voxgig](https://www.voxgig.com).
 
 ## API
