@@ -101,7 +101,7 @@ closes the listeners and connections. See
 ## Other Seneca 4 changes
 
 Seneca's own guide,
-[Migrate from Seneca 3](https://github.com/senecajs/seneca/blob/master/docs/how-to/migrate-from-seneca-3.md),
+[Migrate from Seneca 3](https://github.com/senecajs/seneca/blob/main/docs/how-to/migrate-from-seneca-3.md),
 covers the changes that are not specific to this plugin: promises built
 in, option validation, the `sys:seneca` builtin actions, Node.js 24 or
 later.

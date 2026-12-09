@@ -40,8 +40,8 @@ part of this release.
   `--test-force-exit`. Removed `debug.short_logs` from the tests (D3).
   The development dependencies are `seneca` `^4.0.0` and
   `@seneca/transport` `^9.0.0`. No `package-lock.json` or `.npmrc` is
-  committed. Removed the Travis CI configuration, the coveralls script
-  and the `repo-tag` and `repo-publish` scripts.
+  committed. Removed the Travis CI configuration and the coveralls
+  script.
 * Examples updated for Seneca 4. Documentation reorganized following the
   Diátaxis structure (see `docs/`), with runnable programs in
   `docs/examples/`; the workarounds for the Seneca 4 release candidates

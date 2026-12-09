@@ -52,5 +52,5 @@ test suite of this repository close every instance and exit without
 ## More
 
 Seneca's own guide,
-[Shut down gracefully](https://github.com/senecajs/seneca/blob/master/docs/how-to/shut-down-gracefully.md),
+[Shut down gracefully](https://github.com/senecajs/seneca/blob/main/docs/how-to/shut-down-gracefully.md),
 covers `close_delay`, process signals and plugin shutdown in general.
